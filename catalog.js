@@ -26,7 +26,8 @@ window.catalog = {
       "va13f17c58e8540",
       "ve6a6bc6aebd44d",
       "v3fe78b9fc7b044",
-      "v3058541a99e64f"
+      "v3058541a99e64f",
+      "v10c0ce539ec445"
     ],
     "solid": [
       "m0",
@@ -126,6 +127,9 @@ window.catalog = {
     "p05370a241f664b.pic": "media/p05370a241f664b.webp",
     "p05370a241f664b.tiny": "media/p05370a241f664b-small.webp",
     "p0413926b3fc341.pic": "media/p0413926b3fc341.webp",
-    "p0413926b3fc341.tiny": "media/p0413926b3fc341-small.webp"
+    "p0413926b3fc341.tiny": "media/p0413926b3fc341-small.webp",
+    "v10c0ce539ec445.mp4": "media/v10c0ce539ec445.mp4",
+    "v10c0ce539ec445.pic": "media/v10c0ce539ec445.jpg",
+    "v10c0ce539ec445.tiny": "media/v10c0ce539ec445-small.webp"
   }
 };
