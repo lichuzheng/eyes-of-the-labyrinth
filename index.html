@@ -889,7 +889,11 @@ body[data-scene="7"] #book{cursor:default}
 .portal:is(:hover,:focus-visible) .portalLabel{color:#c93420}
 #exhibit{position:fixed;inset:0;margin:0;width:100%;height:100%;max-height:none;max-width:none;padding:0 var(--margin);border:0;overflow:hidden;color:#102d53;background:radial-gradient(ellipse at 45% 43%,#fbe9cc,#f5ddba);overscroll-behavior:none}
 #exhibit::backdrop{background:#f7e1be}
-#exhibit[open]{display:grid;grid-template-rows:calc(clamp(62px,10vh,108px) + env(safe-area-inset-top)) minmax(0,1fr) auto auto;animation:turnPrint .32s ease}
+#exhibit[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:calc(clamp(62px,10vh,108px) + env(safe-area-inset-top)) minmax(0,1fr) auto auto;animation:turnPrint .32s ease}
+#exhibit>div{min-width:0}
+#exhibit #xStage{width:100%;max-width:100%}
+#xPrev,#xNext{position:relative;z-index:2;cursor:pointer}
+#xPrev{justify-self:start}
 #exhibit [hidden]{display:none!important}
 #exhibit button{touch-action:manipulation;outline-offset:3px}
 #exhibit button:hover,#exhibit button:focus-visible{color:#bf341e}
@@ -915,8 +919,14 @@ body[data-scene="7"] #book{cursor:default}
 #vTools{justify-content:center;flex-wrap:wrap;min-height:44px;gap:0 clamp(14px,2.2vw,46px);font:400 15px var(--sans);letter-spacing:.09em}
 #vTools button{min-height:42px;white-space:nowrap}
 #vTools button[aria-pressed=true]{color:#bd331f;text-decoration:underline;text-underline-offset:5px}
-#xStrip{gap:clamp(9px,1vw,20px);width:max-content;max-width:100%;overflow:auto;justify-self:center;scrollbar-width:none;padding:8px 6px calc(clamp(17px,3.15vh,46px) + env(safe-area-inset-bottom));overscroll-behavior-x:contain}
-#xStrip::-webkit-scrollbar{display:none}
+#xStrip{gap:clamp(9px,1vw,20px);width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;justify-self:center;scrollbar-width:thin;scrollbar-color:#17335170 transparent;padding:8px 6px calc(clamp(12px,2.2vh,32px) + env(safe-area-inset-bottom));overscroll-behavior-x:contain;touch-action:pan-x pinch-zoom;user-select:none;-webkit-user-select:none}
+#xStrip::-webkit-scrollbar{height:6px}
+#xStrip::-webkit-scrollbar-thumb{background:#17335170;border-radius:8px}
+#xStrip button:first-child{margin-inline-start:auto}
+#xStrip button:last-child{margin-inline-end:auto}
+#xStrip button img{pointer-events:none;-webkit-user-drag:none}
+#xStrip.canDrag,#xStrip.canDrag button{cursor:grab}
+#xStrip.dragging,#xStrip.dragging button{cursor:grabbing}
 #xStrip button{position:relative;overflow:hidden;flex:none;width:min(8.1vw,12.5vh);height:min(5.8vw,8.7vh);background:#0c305e;opacity:.68}
 #xStrip button[aria-current],#xStrip button:hover{opacity:1}
 #xStrip button[aria-current]{outline:2px solid #d53820;outline-offset:3px}
@@ -1103,10 +1113,20 @@ body[data-scene="7"] #book{cursor:default}
   <button type="button" id="xNext" aria-label="下一件"><svg width="22" height="32" viewBox="0 0 22 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 2 15 14L3 30"/></svg></button>
  </div>
  <div id="vTools"></div>
- <div id="xStrip"></div>
+ <div id="xStrip" role="group" aria-label="作品预览，可左右拖动"></div>
 </dialog>
 <script src="book.js"></script>
-<script src="catalog.js"></script>
 <script src="viewer.js"></script>
-<script src="gallery.js"></script>
+<script>
+// Refresh the small catalog independently of the cached images and videos.
+(()=>{
+ const online=location.protocol==='https:'||location.protocol==='http:';
+ const load=(src,done,fail)=>{
+  const s=document.createElement('script');
+  s.src=src;s.onload=done;s.onerror=fail;document.head.append(s)
+ };
+ const start=()=>load('gallery.js?v=strip3');
+ load('catalog.js'+(online?'?v='+Date.now():''),start,()=>load('catalog.js',start));
+})();
+</script>
 </body></html>

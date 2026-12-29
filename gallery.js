@@ -84,14 +84,68 @@ function drawPrint(id){
  const resize=()=>draw(zoom);addEventListener('resize',resize);
  cleanup=()=>{removeEventListener('resize',resize);screen.onwheel=null}
 }
+let stripDrag=null,avoidClick=false;
+function fitStrip(){
+ if(!box.open)return;
+ const canScroll=slots.scrollWidth>slots.clientWidth+1;
+ slots.classList.toggle('canDrag',canScroll);
+ const b=slots.children[index];
+ if(canScroll&&b){
+  const target=b.getBoundingClientRect(),row=slots.getBoundingClientRect();
+  slots.scrollLeft+=target.left-row.left+(target.width-row.width)/2
+ }
+}
+function releaseStrip(){
+ const d=stripDrag;stripDrag=null;
+ slots.classList.remove('dragging');
+ if(d&&slots.hasPointerCapture?.(d.id))slots.releasePointerCapture(d.id)
+}
+slots.addEventListener('pointerdown',e=>{
+ if(e.isPrimary===false||e.button!==0)return;
+ avoidClick=false;
+ if(e.pointerType==='touch'||slots.scrollWidth<=slots.clientWidth)return;
+ if(e.clientY>=slots.getBoundingClientRect().top+slots.clientHeight)return;
+ stripDrag={id:e.pointerId,x:e.clientX,scroll:slots.scrollLeft}
+});
+slots.addEventListener('pointermove',e=>{
+ const d=stripDrag;
+ if(!d||d.id!==e.pointerId)return;
+ if(!(e.buttons&1)){releaseStrip();return}
+ const dx=e.clientX-d.x;
+ if(!avoidClick&&Math.abs(dx)<4)return;
+ if(!avoidClick){
+  avoidClick=true;
+  slots.setPointerCapture(e.pointerId);
+  slots.classList.add('dragging')
+ }
+ e.preventDefault();slots.scrollLeft=d.scroll-dx
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture','pointerleave']){
+ slots.addEventListener(name,e=>{
+  if(stripDrag?.id!==e.pointerId)return;
+  if(name==='pointerleave'&&slots.hasPointerCapture(e.pointerId))return;
+  releaseStrip()
+ })
+}
+slots.addEventListener('click',e=>{
+ if(avoidClick&&e.detail!==0){e.stopImmediatePropagation();e.preventDefault()}
+ avoidClick=false
+},true);
+slots.addEventListener('wheel',e=>{
+ if(e.ctrlKey||slots.scrollWidth<=slots.clientWidth)return;
+ const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ slots.scrollLeft+=amount*(e.deltaMode===1?20:e.deltaMode===2?slots.clientWidth:1);
+ e.preventDefault();e.stopPropagation()
+},{passive:false});
+addEventListener('blur',releaseStrip);
+addEventListener('resize',fitStrip);
 function show(){
  clear();
  const list=lists[kind],id=list[index];selected[kind]=index;
  get('#xNumber').textContent=digits(index+1)+' / '+digits(list.length);
  get('#medium').textContent=labels[kind];box.dataset.type=kind;
  Array.from(slots.children).forEach((el,j)=>j===index?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current'));
- const b=slots.children[index];
- if(slots.scrollWidth>slots.clientWidth)slots.scrollLeft+=b.getBoundingClientRect().left-slots.getBoundingClientRect().left+(b.clientWidth-slots.clientWidth)/2;
+ fitStrip();
  if(kind==='flat')drawPrint(id);
  if(kind==='film'){
   const v=document.createElement('video');
@@ -123,7 +177,7 @@ for(const door of doors){
 get('#xReturn').onclick=()=>box.close();
 get('#xPrev').onclick=()=>change(-1);get('#xNext').onclick=()=>change(1);
 box.addEventListener('close',()=>{
- clear();stopHover();slots.replaceChildren();
+ releaseStrip();avoidClick=false;clear();stopHover();slots.replaceChildren();
  if(activeDoor){poster(activeDoor);activeDoor.focus({preventScroll:true})}
  refresh();window.dispatchEvent(new Event('workreturn'))
 });
